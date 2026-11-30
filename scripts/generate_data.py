@@ -2,6 +2,8 @@ from pathlib import Path
 
 from loansimulator.dataset import generate_loan_dataset
 
+from loansimulator.validation import validate_loan_dataset
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DATA_DIR = PROJECT_ROOT / "data"
@@ -12,21 +14,28 @@ N_RECORDS = 1000
 
 RANDOM_SEED = 42
 
-
 def main() -> None:
-    # Generate synthetic records.
+    # 1. Generate synthetic scenarios.
     df = generate_loan_dataset(
         n_records=N_RECORDS,
         seed=RANDOM_SEED,
     )
 
-    # Create data directory if it doesn't exist.
+    # 2. Validate the generated dataset.
+    validate_loan_dataset(
+        df,
+        expected_records=N_RECORDS,
+    )
+
+    print("Dataset validation: PASSED")
+
+    # 3. Create the output directory.
     DATA_DIR.mkdir(
         parents=True,
         exist_ok=True,
     )
 
-    # Save the dataset.
+    # 4. Save only after successful validation.
     df.to_csv(
         OUTPUT_FILE,
         index=False,
@@ -39,12 +48,12 @@ def main() -> None:
 
     print(f"Records generated: {len(df)}")
 
+    print(f"Random seed: {RANDOM_SEED}")
+
     print(
         f"Output location: "
         f"{OUTPUT_FILE.relative_to(PROJECT_ROOT)}"
     )
-
-    print(f"Random seed: {RANDOM_SEED}")
 
     print("\nFirst five records:")
 
@@ -56,10 +65,9 @@ def main() -> None:
 
     print(df.shape)
 
-    print("\nDataset information:")
+    print("\nDataset summary:")
 
-    print(df.info())
-
+    print(df.describe().round(2).to_string())
 
 if __name__ == "__main__":
     main()

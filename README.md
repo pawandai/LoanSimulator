@@ -82,3 +82,46 @@ python -m scripts.generate_data
 The generated file is saved to:
 
 `data/synthetic_loans.csv`
+
+
+
+## 4. Dataset Validation
+
+It includes an independent dataset validation
+module to verify the integrity of generated financial data.
+
+The validation process checks:
+
+- Required dataset columns.
+- Unique and correctly formatted scenario IDs.
+- Missing and non-finite values.
+- Numeric data types.
+- Loan amount and income boundaries.
+- Interest rate boundaries.
+- Supported loan repayment durations.
+- Existing monthly debt constraints.
+- Correct EMI calculations.
+- Correct total interest and repayment.
+- Correct debt-to-income calculations.
+
+Financial outputs are recalculated using the financial calculation engine and compared against
+the values stored in the dataset.
+
+The dataset generator performs validation before exporting
+the generated records to CSV.
+
+## 5. Automated Testing
+
+It uses pytest for automated testing.
+
+Run all the tests:
+
+```bash
+python -m pytest -v
+```
+
+Generate and validate the dataset:
+
+```bash
+python -m scripts.generate_data
+```
