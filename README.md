@@ -168,3 +168,45 @@ financial calculation and dataset-processing modules.
 - `scripts/generate_data.py`: Dataset generation command.
 - `tests/`: Automated tests.
 - `data/`: Generated synthetic loan dataset.
+
+
+
+## Loan Offer Comparison
+
+LoanLens includes a loan comparison engine for comparing
+two loan offers with the same principal amount.
+
+Users can enter different annual interest rates and
+repayment durations.
+
+The comparison engine calculates:
+
+- Monthly EMI for each offer.
+- Total scheduled repayment.
+- Total scheduled interest.
+- Difference in monthly installments.
+- Difference in total interest.
+- Potential interest savings.
+
+### Comparison Methodology
+
+Both loan offers use:
+
+- Fixed annual nominal interest rates.
+- Monthly reducing-balance calculations.
+- Monthly installments.
+
+Both offers must have the same principal amount.
+
+The offer with lower total scheduled interest is
+identified as the lower-interest option.
+
+The comparison excludes processing fees, insurance
+premiums, taxes, prepayment charges and other
+additional costs.
+
+### Run Comparison Tests
+
+```bash
+python -m pytest tests/test_comparison.py -v
+```

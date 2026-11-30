@@ -11,6 +11,11 @@ from loansimulator.calculator import (
     build_amortization_schedule,
 )
 
+from loansimulator.comparison import (
+    LoanOffer,
+    compare_loan_offers,
+)
+
 from loansimulator.validation import (
     validate_loan_dataset,
     DatasetValidationError,
@@ -51,9 +56,10 @@ def load_validated_dataset(
 
 
 # APPLICATION TABS
-calculator_tab, analytics_tab = st.tabs(
+calculator_tab, comparison_tab, analytics_tab = st.tabs(
     [
         "Loan Calculator",
+        "Loan Comparison",
         "Dataset Analytics",
     ]
 )
@@ -350,7 +356,333 @@ with calculator_tab:
 
 
 
-# TAB 2: DATASET ANALYTICS
+# TAB 2: LOAN COMPARISON
+with comparison_tab:
+    st.header("Compare Loan Offers")
+
+    st.write(
+        "Compare two loan offers for the same principal "
+        "to understand their monthly installments "
+        "and total interest costs."
+    )
+
+    st.info(
+        "Both offers use the same loan amount. "
+        "You can compare different interest rates "
+        "and repayment durations."
+    )
+
+    # LOAN COMPARISON FORM
+    with st.form("loan_comparison_form"):
+        principal = st.number_input(
+            "Loan Amount (NPR)",
+            min_value=50000,
+            max_value=20000000,
+            value=500000,
+            step=10000,
+            key="comparison_principal",
+        )
+
+        offer_a_col, offer_b_col = st.columns(2)
+
+        # OFFER A
+        with offer_a_col:
+            st.subheader("Loan Offer A")
+
+            st.caption("First loan option")
+
+            rate_a = st.number_input(
+                "Annual Interest Rate (%)",
+                min_value=0.0,
+                max_value=30.0,
+                value=12.0,
+                step=0.25,
+                format="%.2f",
+                key="comparison_rate_a",
+            )
+
+            months_a = st.number_input(
+                "Repayment Duration (Months)",
+                min_value=1,
+                max_value=120,
+                value=36,
+                step=1,
+                key="comparison_months_a",
+            )
+
+        # OFFER B
+        with offer_b_col:
+            st.subheader("Loan Offer B")
+
+            st.caption("Second loan option")
+
+            rate_b = st.number_input(
+                "Annual Interest Rate (%)",
+                min_value=0.0,
+                max_value=30.0,
+                value=14.0,
+                step=0.25,
+                format="%.2f",
+                key="comparison_rate_b",
+            )
+
+            months_b = st.number_input(
+                "Repayment Duration (Months)",
+                min_value=1,
+                max_value=120,
+                value=48,
+                step=1,
+                key="comparison_months_b",
+            )
+
+        st.divider()
+
+        compare_submitted = st.form_submit_button(
+            "Compare Loan Offers",
+            type="primary",
+            width="stretch",
+        )
+
+    # PROCESS COMPARISON
+    if compare_submitted:
+        try:
+            offer_a = LoanOffer(
+                name="Offer A",
+                principal=principal,
+                annual_rate_percent=rate_a,
+                months=months_a,
+            )
+
+            offer_b = LoanOffer(
+                name="Offer B",
+                principal=principal,
+                annual_rate_percent=rate_b,
+                months=months_b,
+            )
+
+            comparison = compare_loan_offers(
+                offer_a,
+                offer_b,
+            )
+
+        except (ValueError, ArithmeticError) as error:
+            st.error(
+                f"Unable to compare loan offers: {error}"
+            )
+
+        else:
+            # COMPARISON RESULTS
+            st.divider()
+
+            st.subheader("Comparison Results")
+
+            result_a, result_b = st.columns(2)
+
+            with result_a:
+                st.markdown("### Offer A")
+
+                st.metric(
+                    "Monthly EMI",
+                    format_npr(
+                        comparison.offer_a.monthly_emi
+                    ),
+                )
+
+                st.metric(
+                    "Total Repayment",
+                    format_npr(
+                        comparison.offer_a.total_repayment
+                    ),
+                )
+
+                st.metric(
+                    "Total Interest",
+                    format_npr(
+                        comparison.offer_a.total_interest
+                    ),
+                )
+
+            with result_b:
+                st.markdown("### Offer B")
+
+                st.metric(
+                    "Monthly EMI",
+                    format_npr(
+                        comparison.offer_b.monthly_emi
+                    ),
+                )
+
+                st.metric(
+                    "Total Repayment",
+                    format_npr(
+                        comparison.offer_b.total_repayment
+                    ),
+                )
+
+                st.metric(
+                    "Total Interest",
+                    format_npr(
+                        comparison.offer_b.total_interest
+                    ),
+                )
+
+            st.divider()
+
+            # FINANCIAL DIFFERENCES
+            st.subheader("Financial Differences")
+
+            difference_col1, difference_col2 = (
+                st.columns(2)
+            )
+
+            difference_col1.metric(
+                "EMI Difference (B - A)",
+                format_npr(
+                    comparison.emi_difference
+                ),
+            )
+
+            difference_col2.metric(
+                "Interest Difference (B - A)",
+                format_npr(
+                    comparison.interest_difference
+                ),
+            )
+
+            st.caption(
+                "A negative difference means Offer B has a "
+                "lower value than Offer A. A positive "
+                "difference means Offer B has a higher value."
+            )
+
+            # LOWER INTEREST RESULT
+            st.divider()
+
+            st.subheader("Interest Cost Analysis")
+
+            if comparison.lower_interest_offer:
+                st.success(
+                    f"{comparison.lower_interest_offer} "
+                    "has the lower total scheduled interest."
+                )
+
+                st.metric(
+                    "Potential Interest Savings",
+                    format_npr(
+                        comparison.interest_savings
+                    ),
+                    help=(
+                        "Difference between the total "
+                        "scheduled interest of both offers."
+                    ),
+                )
+
+            else:
+                st.info(
+                    "Both loan offers have the same "
+                    "total scheduled interest."
+                )
+
+            # COMPARISON DATAFRAME
+            st.divider()
+
+            st.subheader("Side-by-Side Comparison")
+
+            comparison_df = pd.DataFrame({
+                "Metric": [
+                    "Principal (NPR)",
+                    "Annual Interest Rate (%)",
+                    "Tenure (Months)",
+                    "Monthly EMI (NPR)",
+                    "Total Interest (NPR)",
+                    "Total Repayment (NPR)",
+                ],
+
+                "Offer A": [
+                    float(comparison.offer_a.principal),
+                    float(comparison.offer_a.annual_rate_percent),
+                    comparison.offer_a.months,
+                    float(comparison.offer_a.monthly_emi),
+                    float(comparison.offer_a.total_interest),
+                    float(comparison.offer_a.total_repayment),
+                ],
+
+                "Offer B": [
+                    float(comparison.offer_b.principal),
+                    float(comparison.offer_b.annual_rate_percent),
+                    comparison.offer_b.months,
+                    float(comparison.offer_b.monthly_emi),
+                    float(comparison.offer_b.total_interest),
+                    float(comparison.offer_b.total_repayment),
+                ],
+            })
+
+            st.dataframe(
+                comparison_df,
+                width="stretch",
+                hide_index=True,
+            )
+
+            # INTEREST COMPARISON CHART
+            st.subheader("Total Interest Comparison")
+
+            interest_chart = pd.DataFrame({
+                "Offer": [
+                    comparison.offer_a.name,
+                    comparison.offer_b.name,
+                ],
+
+                "Total Interest (NPR)": [
+                    float(comparison.offer_a.total_interest),
+                    float(comparison.offer_b.total_interest),
+                ],
+            })
+
+            st.bar_chart(
+                interest_chart,
+                x="Offer",
+                y="Total Interest (NPR)",
+                width="stretch",
+                alt="Total scheduled interest comparison",
+            )
+
+            # EMI COMPARISON CHART
+            st.subheader("Monthly EMI Comparison")
+
+            emi_chart = pd.DataFrame({
+                "Offer": [
+                    comparison.offer_a.name,
+                    comparison.offer_b.name,
+                ],
+
+                "Monthly EMI (NPR)": [
+                    float(comparison.offer_a.monthly_emi),
+                    float(comparison.offer_b.monthly_emi),
+                ],
+            })
+
+            st.bar_chart(
+                emi_chart,
+                x="Offer",
+                y="Monthly EMI (NPR)",
+                width="stretch",
+                alt="Monthly loan installment comparison",
+            )
+
+            # COMPARISON DISCLAIMER
+            st.caption(
+                "Comparison assumes fixed annual nominal rates "
+                "and monthly reducing-balance repayments. "
+                "Processing fees, insurance premiums, taxes, "
+                "prepayment penalties and other additional "
+                "charges are excluded. The lower-interest "
+                "offer is not necessarily the best overall "
+                "financial product."
+            )
+
+
+
+# TAB 3: DATASET ANALYTICS
 with analytics_tab:
     st.header("Loan Dataset Analytics")
 
