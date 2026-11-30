@@ -61,12 +61,12 @@ jobs:
       # Step 4: Check code quality.
       - name: Run Ruff lint checks
         run: |
-          python -m ruff check app.py loanlens scripts tests
+          python -m ruff check app.py loansimulator scripts tests
 
       # Step 5: Verify Python syntax.
       - name: Compile Python files
         run: |
-          python -m compileall -q app.py loanlens scripts tests
+          python -m compileall -q app.py loansimulator scripts tests
 
       # Step 6: Execute the complete automated test suite.
       - name: Run automated tests

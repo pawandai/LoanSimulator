@@ -1,233 +1,347 @@
 
 # LoanSimulator
 
-## 1. Technology Stack
+LoanSimulator is an interactive financial application that helps
+users understand personal loan repayment obligations through
+EMI calculations, amortization schedules, and loan offer comparisons.
 
-- Python
-- Streamlit
-- Pandas
-- NumPy
-- pytest
+It uses a custom-generated synthetic financial dataset to
+demonstrate financial calculations, data engineering,
+validation and analytics.
 
-## 2. Project Structure
+---
 
-loanlens/
-│
-├── loanlens/
-│   ├── __init__.py
-│   ├── calculator.py
-│   └── dataset.py
-│
-├── scripts/
-│   ├── __init__.py
-│   └── generate_data.py
-│
-├── tests/
-│   └── test_calculator.py
-│
-├── data/
-│   └── synthetic_loans.csv
-│
-├── .github/
-│   └── workflows/
-│
-├── .gitignore
-├── README.md
-└── requirements.txt
+## Table of Contents
 
+1. [Problem Statement](#1-problem-statement)
+2. [Key Features](#2-key-features)
+3. [Screenshots](#3-screenshots)
+4. [Technology Stack](#4-technology-stack)
+5. [System Architecture](#5-system-architecture)
+6. [Dataset Methodology](#6-dataset-methodology)
+7. [Financial Methodology](#7-financial-methodology)
+8. [Installation](#8-installation)
+9. [Generate the Dataset](#9-generate-the-dataset)
+10. [Run the Application](#10-run-the-application)
+11. [Automated Testing](#11-automated-testing)
+12. [Continuous Integration](#12-continuous-integration)
+13. [Project Structure](#13-project-structure)
+14. [Potential Future Improvements](#14-potential-future-improvements)
 
-## 3. Generating the Dataset
+## 1. Problem Statement
 
-The dataset is generated using NumPy's random number
-generator and processed using Pandas.
+People considering personal loans may not fully understand
+their monthly repayment obligations, total interest costs
+or how additional debt may affect their income.
 
-### Dataset Configuration
+LoanSimulator addresses this problem by providing an interactive
+simulator that calculates loan repayments and illustrates
+the financial impact of different borrowing scenarios.
 
-- Number of records: 1,000
-- Random seed: 42
-- Loan amounts: NPR 50,000–2,000,000
-- Annual interest rates: 8%–18%
-- Loan tenure: 12, 18, 24, 36, 48, 60, 72 and 84 months
-- Gross monthly income: NPR 25,000–250,000
-- Existing debt: 0%–30% of gross monthly income
+## 2. Key Features
+
+### Loan Calculator
+- Calculate monthly EMI.
+- Calculate total scheduled repayment and interest.
+- Generate monthly amortization schedules.
+- Calculate debt-to-income ratio.
+- Visualize monthly principal and interest payments.
+- Track outstanding loan balance.
+- Export amortization schedules as CSV.
+
+### Loan Comparison
+- Compare two offers with the same principal.
+- Compare different annual interest rates and tenures.
+- Calculate EMI differences.
+- Compare total scheduled interest.
+- Identify potential interest savings.
+- Export comparison reports.
+
+### Synthetic Dataset Analytics
+- Generate 1,000 fictional loan scenarios.
+- Explore loan amount and interest-rate distributions.
+- Analyze loan tenures.
+- View descriptive statistics.
+
+### Data Validation
+- Validate dataset structure and required columns.
+- Detect missing and non-finite values.
+- Check duplicate scenario IDs.
+- Validate permitted parameter ranges.
+- Recalculate and verify financial outputs.
+
+## 3. Screenshots
+
+### Loan Calculator
+
+![Loan Calculator](docs/screenshots/loan-calculator.png)
+
+### Loan Comparison
+
+![Loan Comparison](docs/screenshots/loan-comparison.png)
+
+### Dataset Analytics
+
+![Dataset Analytics](docs/screenshots/dataset-analytics.png)
+
+## 4. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Streamlit | Interactive user interface |
+| Pandas | Tabular data processing |
+| NumPy | Synthetic data generation |
+| Decimal | Monetary precision and rounding |
+| pytest | Automated testing |
+| Ruff | Python code-quality checks |
+| Git | Version control |
+| GitHub Actions | Continuous integration |
+
+## 5. System Architecture
+
+The application follows a modular architecture.
+
+- Presentation layer: Streamlit interface.
+- Financial layer: Loan calculation and comparison.
+- Data layer: Synthetic dataset generation and validation.
+- Testing layer: Automated tests and CI.
+
+### Architecture Diagram
+
+![Architecture Diagram](assets/architecture.png)
+
+## 6. Dataset Methodology
+
+LoanSimulator uses a custom-generated synthetic dataset.
+
+### Generation Configuration
+
+- Number of records: 1,000.
+- Random seed: 42.
+- Loan amount: NPR 50,000–2,000,000.
+- Annual interest rate: 8%–18%.
+- Loan duration: 12, 18, 24, 36, 48, 60, 72 and 84 months.
+- Gross monthly income: NPR 25,000–250,000.
+- Existing debt: 0%–30% of gross monthly income.
 
 ### Data Generation Process
 
-1. Generate fictional loan amounts.
+1. Generate synthetic loan amounts using NumPy.
 2. Generate annual interest rates.
-3. Select repayment durations.
+3. Select loan tenures.
 4. Generate gross monthly incomes.
 5. Generate existing debt proportions.
-6. Calculate monthly EMI using the LoanLens financial engine.
+6. Calculate EMI using the LoanSimulator financial engine.
 7. Generate amortization schedules.
 8. Calculate total interest and total repayment.
 9. Calculate debt-to-income ratios.
-10. Store the results in a Pandas DataFrame.
-11. Export the dataset as CSV.
+10. Store the generated records in a Pandas DataFrame.
+11. Validate the financial data.
+12. Export the dataset to CSV.
 
-### Reproduce the Dataset
+### Dataset Fields
 
-Install the project dependencies:
+| Field | Description |
+|---|---|
+| scenario_id | Unique synthetic scenario identifier |
+| loan_amount_npr | Original loan principal |
+| annual_interest_rate_pct | Annual nominal interest rate |
+| tenure_months | Repayment duration |
+| gross_monthly_income_npr | Gross monthly income |
+| existing_monthly_debt_npr | Existing monthly debt |
+| monthly_emi_npr | Calculated monthly installment |
+| total_repayment_npr | Total scheduled repayments |
+| total_interest_npr | Total scheduled interest |
+| dti_pct | Debt-to-income ratio |
+
+## 7. Financial Methodology
+
+LoanSimulator initially supports fixed-rate monthly
+reducing-balance loan calculations.
+
+### Monthly Interest Rate
+
+Monthly interest rate is calculated as:
+
+r = Annual Interest Rate / (100 × 12)
+
+### Equated Monthly Installment
+
+EMI = P × r × (1+r)^n / ((1+r)^n - 1)
+
+Where:
+
+- P = Principal.
+- r = Monthly interest rate.
+- n = Number of monthly installments.
+
+For a zero-interest loan:
+
+EMI = Principal / Number of installments.
+
+### Amortization
+
+Monthly interest is calculated on the remaining principal.
+
+Principal repayment = EMI - Monthly Interest
+
+Remaining balance = Previous balance - Principal repayment
+
+### Debt-to-Income Ratio
+
+DTI = ((Existing Monthly Debt + Proposed EMI)
+       / Gross Monthly Income) × 100
+
+### Monetary Precision
+
+- Monetary values use Python Decimal.
+- Monetary amounts are rounded to two decimal places.
+- The final installment is adjusted to clear rounding residuals.
+- Total interest and repayment use the actual amortization schedule.
+
+## 8. Installation
+
+### Prerequisites
+
+- Python 3.11 or newer.
+- Git.
+- pip.
+
+### Clone the Repository
 
 ```bash
+git clone https://github.com/pawandai/LoanSimulator.git
+
+cd LoanSimulator
+```
+
+### Create a Virtual Environment
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+
+source .venv/bin/activate
+```
+
+Windows:
+
+```bash
+py -m venv .venv
+
+.venv\Scripts\Activate.ps1
+```
+
+### Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
+
 pip install -r requirements.txt
 ```
 
-Generate the dataset:
+## 9. Generate the Dataset
 
 ```bash
 python -m scripts.generate_data
 ```
 
-The generated file is saved to:
+The generated dataset is saved to:
 
 `data/synthetic_loans.csv`
 
+The generation pipeline validates the dataset before
+exporting it.
 
-
-## 4. Dataset Validation
-
-It includes an independent dataset validation
-module to verify the integrity of generated financial data.
-
-The validation process checks:
-
-- Required dataset columns.
-- Unique and correctly formatted scenario IDs.
-- Missing and non-finite values.
-- Numeric data types.
-- Loan amount and income boundaries.
-- Interest rate boundaries.
-- Supported loan repayment durations.
-- Existing monthly debt constraints.
-- Correct EMI calculations.
-- Correct total interest and repayment.
-- Correct debt-to-income calculations.
-
-Financial outputs are recalculated using the financial calculation engine and compared against
-the values stored in the dataset.
-
-The dataset generator performs validation before exporting
-the generated records to CSV.
-
-## 5. Automated Testing
-
-It uses pytest for automated testing.
-
-Run all the tests:
-
-```bash
-python -m pytest -v
-```
-
-Generate and validate the dataset:
-
-```bash
-python -m scripts.generate_data
-```
-
-## Running the Application
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Generate the synthetic dataset:
-
-```bash
-python -m scripts.generate_data
-```
-
-Run automated tests:
-
-```bash
-python -m pytest -v
-```
-
-Start the Streamlit application:
+## 10. Run the Application
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local application at:
+Open:
 
 `http://localhost:8501`
 
-## Application Architecture
+## 11. Automated Testing
 
-The Streamlit interface is separated from the
-financial calculation and dataset-processing modules.
-
-- `app.py`: User interface and dashboard.
-- `loanlens/calculator.py`: Financial calculations.
-- `loanlens/dataset.py`: Synthetic dataset generation.
-- `loanlens/validation.py`: Dataset validation.
-- `scripts/generate_data.py`: Dataset generation command.
-- `tests/`: Automated tests.
-- `data/`: Generated synthetic loan dataset.
-
-
-
-## Loan Offer Comparison
-
-LoanLens includes a loan comparison engine for comparing
-two loan offers with the same principal amount.
-
-Users can enter different annual interest rates and
-repayment durations.
-
-The comparison engine calculates:
-
-- Monthly EMI for each offer.
-- Total scheduled repayment.
-- Total scheduled interest.
-- Difference in monthly installments.
-- Difference in total interest.
-- Potential interest savings.
-
-### Comparison Methodology
-
-Both loan offers use:
-
-- Fixed annual nominal interest rates.
-- Monthly reducing-balance calculations.
-- Monthly installments.
-
-Both offers must have the same principal amount.
-
-The offer with lower total scheduled interest is
-identified as the lower-interest option.
-
-The comparison excludes processing fees, insurance
-premiums, taxes, prepayment charges and other
-additional costs.
-
-### Run Comparison Tests
+Install development dependencies:
 
 ```bash
-python -m pytest tests/test_comparison.py -v
+pip install -r requirements-dev.txt
 ```
 
-## Continuous Integration
-It uses GitHub Actions to automatically verify
-code quality and application correctness.
+Run all tests:
 
-The CI workflow executes on:
+```bash
+python -m pytest -v
+```
 
-- Every push to the repository.
-- Pull requests targeting the main branch.
-- Manual workflow execution.
+Run code-quality checks:
 
-### CI Pipeline
+```bash
+python -m ruff check app.py loansimulator scripts tests
+```
 
-The automated workflow performs:
+Compile Python files:
 
-1. Repository checkout.
-2. Python environment setup.
-3. Dependency installation.
-4. Ruff code-quality checks.
-5. Python syntax compilation.
-6. Complete pytest execution.
+```bash
+python -m compileall -q app.py loansimulator scripts tests
+```
+
+## 12. Continuous Integration
+
+LoanSimulator uses GitHub Actions.
+
+The workflow runs on pushes and pull requests
+targeting the main branch.
+
+Automated checks include:
+
+- Python dependency installation.
+- Ruff code-quality checks.
+- Python syntax compilation.
+- pytest execution.
+
+The CI workflow checks Python 3.11, 3.12 and 3.13.
+
+## 13. Project Structure
+
+```text
+loansimulator/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── loansimulator/
+│   ├── __init__.py
+│   ├── calculator.py
+│   ├── comparison.py
+│   ├── dataset.py
+│   └── validation.py
+├── scripts/
+│   ├── __init__.py
+│   └── generate_data.py
+├── tests/
+│   ├── test_calculator.py
+│   ├── test_comparison.py
+│   ├── test_dataset.py
+├── data/
+│   └── synthetic_loans.csv
+├── docs/
+│   └── screenshots/
+├── app.py
+├── .gitignore
+├── README.md
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+## 14. Potential Future Improvements
+
+Potential extensions include:
+
+- AI finance assistant.
+- REST API integration.
+- Database-backed loan scenarios.

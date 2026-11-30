@@ -42,7 +42,7 @@ def main() -> None:
     )
 
     print("=" * 50)
-    print("LoanLens synthetic dataset generated")
+    print("LoanSimulator synthetic dataset generated")
     print("=" * 50)
 
     print(f"Records generated: {len(df)}")
