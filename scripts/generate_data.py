@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from loansimulator.dataset import generate_loan_dataset
-
 from loansimulator.validation import validate_loan_dataset
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

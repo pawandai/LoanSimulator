@@ -1,14 +1,13 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 import pandas as pd
 
 from loansimulator.calculator import (
-    calculate_emi,
     build_amortization_schedule,
     calculate_dti,
+    calculate_emi,
 )
-
 
 CENT = Decimal("0.01")
 
@@ -39,7 +38,7 @@ def generate_loan_dataset(
     if isinstance(n_records, bool) or not isinstance(
         n_records, int
     ):
-        raise ValueError(
+        raise TypeError(
             "Number of records must be an integer."
         )
 
@@ -49,7 +48,7 @@ def generate_loan_dataset(
         )
 
     if isinstance(seed, bool) or not isinstance(seed, int):
-        raise ValueError(
+        raise TypeError(
             "Random seed must be an integer."
         )
 

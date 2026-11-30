@@ -1,14 +1,13 @@
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 import numpy as np
 import pandas as pd
 
 from loansimulator.calculator import (
-    calculate_emi,
     build_amortization_schedule,
     calculate_dti,
+    calculate_emi,
 )
-
 
 CENT = Decimal("0.01")
 
@@ -411,17 +410,15 @@ def validate_loan_dataset(
             "Input must be a Pandas DataFrame."
         )
 
-    if expected_records is not None:
+    if expected_records is not None and (
+        isinstance(expected_records, bool)
+        or not isinstance(expected_records, int)
+        or expected_records <= 0
+    ):
 
-        if (
-            isinstance(expected_records, bool)
-            or not isinstance(expected_records, int)
-            or expected_records <= 0
-        ):
-
-            raise DatasetValidationError(
-                "Expected record count must be a positive integer."
-            )
+        raise DatasetValidationError(
+            "Expected record count must be a positive integer."
+        )
 
     if df.empty:
         raise DatasetValidationError(

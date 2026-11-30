@@ -3,7 +3,6 @@ import pandas as pd
 import pytest
 
 from loansimulator.dataset import generate_loan_dataset
-
 from loansimulator.validation import (
     DatasetValidationError,
     validate_loan_dataset,

@@ -1,12 +1,14 @@
+import itertools
 from decimal import Decimal
 
 import pytest
 
 from loansimulator.calculator import (
-    calculate_emi,
     build_amortization_schedule,
     calculate_dti,
+    calculate_emi,
 )
+
 
 def test_calculate_emi_for_standard_loan():
     # Arrange
@@ -56,7 +58,7 @@ def test_calculate_emi_for_zero_interest():
         ),
         (
             Decimal("100000.00"),
-            Decimal("12"),
+            Decimal(12),
             12,
             Decimal("8884.88"),
         ),
@@ -245,10 +247,7 @@ def test_outstanding_balance_never_increases():
         ],
     ]
 
-    for previous, current in zip(
-        balances,
-        balances[1:],
-    ):
+    for previous, current in itertools.pairwise(balances):
 
         assert current <= previous
 
@@ -264,10 +263,7 @@ def test_monthly_interest_does_not_increase():
         for row in schedule
     ]
 
-    for previous, current in zip(
-        interests,
-        interests[1:],
-    ):
+    for previous, current in itertools.pairwise(interests):
 
         assert current <= previous
 

@@ -35,3 +35,6 @@ dist/
 
 # Logs
 *.log
+
+# Python lint cache
+.ruff_cache/

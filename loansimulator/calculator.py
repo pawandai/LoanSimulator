@@ -1,19 +1,18 @@
 # LoanSimulator Financial Calculation Engine.
 
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import TypeAlias
-
 
 NumberLike: TypeAlias = Decimal | int | float | str
 
 CENT = Decimal("0.01")
-ONE_HUNDRED = Decimal("100")
-MONTHS_PER_YEAR = Decimal("12")
+ONE_HUNDRED = Decimal(100)
+MONTHS_PER_YEAR = Decimal(12)
 
 
 def _to_decimal(value: NumberLike, field_name: str) -> Decimal:
     if isinstance(value, bool):
-        raise ValueError(f"{field_name} must be a number.")
+        raise TypeError(f"{field_name} must be a number.")
 
     try:
         result = (
@@ -57,7 +56,7 @@ def _validate_loan_inputs(
         raise ValueError("Interest rate cannot be negative.")
 
     if isinstance(months, bool) or not isinstance(months, int):
-        raise ValueError("Loan duration must be an integer.")
+        raise TypeError("Loan duration must be an integer.")
 
     if months <= 0:
         raise ValueError("Loan duration must be positive.")
@@ -77,11 +76,11 @@ def _calculate_emi(
     if monthly_rate == 0:
         return _round_money(principal / Decimal(months))
 
-    factor = (Decimal("1") + monthly_rate) ** months
+    factor = (Decimal(1) + monthly_rate) ** months
 
     emi = (
         principal * monthly_rate * factor
-    ) / (factor - Decimal("1"))
+    ) / (factor - Decimal(1))
 
     return _round_money(emi)
 

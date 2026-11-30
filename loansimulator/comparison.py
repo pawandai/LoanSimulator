@@ -1,12 +1,10 @@
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_UP
-
+from decimal import ROUND_HALF_UP, Decimal
 
 from loansimulator.calculator import (
-    calculate_emi,
     build_amortization_schedule,
+    calculate_emi,
 )
-
 
 CENT = Decimal("0.01")
 
@@ -58,7 +56,7 @@ def _build_offer_result(
     offer: LoanOffer,
 ) -> LoanOfferResult:
     if not isinstance(offer, LoanOffer):
-        raise ValueError(
+        raise TypeError(
             "Each offer must be a LoanOffer instance."
         )
 

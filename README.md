@@ -210,3 +210,24 @@ additional costs.
 ```bash
 python -m pytest tests/test_comparison.py -v
 ```
+
+## Continuous Integration
+It uses GitHub Actions to automatically verify
+code quality and application correctness.
+
+The CI workflow executes on:
+
+- Every push to the repository.
+- Pull requests targeting the main branch.
+- Manual workflow execution.
+
+### CI Pipeline
+
+The automated workflow performs:
+
+1. Repository checkout.
+2. Python environment setup.
+3. Dependency installation.
+4. Ruff code-quality checks.
+5. Python syntax compilation.
+6. Complete pytest execution.

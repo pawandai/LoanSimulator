@@ -6,21 +6,17 @@ import pandas as pd
 import streamlit as st
 
 from loansimulator.calculator import (
-    calculate_emi,
-    calculate_dti,
     build_amortization_schedule,
+    calculate_dti,
+    calculate_emi,
 )
-
 from loansimulator.comparison import (
     LoanOffer,
     compare_loan_offers,
 )
-
 from loansimulator.validation import (
     validate_loan_dataset,
-    DatasetValidationError,
 )
-
 
 # APPLICATION CONFIGURATION
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -36,7 +32,7 @@ st.set_page_config(
 
 
 # HELPER FUNCTIONS
-def format_npr(value: Decimal | int | float) -> str:
+def format_npr(value: Decimal | float) -> str:
     amount = Decimal(str(value))
 
     return f"NPR {amount:,.2f}"
