@@ -9,24 +9,48 @@ It uses a custom-generated synthetic financial dataset to
 demonstrate financial calculations, data engineering,
 validation and analytics.
 
+**Live Demo:** [Open LoanSimulator](https://loansimulator-pawan.streamlit.app/)
+
 ---
 
 ## Table of Contents
 
-1. [Problem Statement](#1-problem-statement)
-2. [Key Features](#2-key-features)
-3. [Screenshots](#3-screenshots)
-4. [Technology Stack](#4-technology-stack)
-5. [System Architecture](#5-system-architecture)
-6. [Dataset Methodology](#6-dataset-methodology)
-7. [Financial Methodology](#7-financial-methodology)
-8. [Installation](#8-installation)
-9. [Generate the Dataset](#9-generate-the-dataset)
-10. [Run the Application](#10-run-the-application)
-11. [Automated Testing](#11-automated-testing)
-12. [Continuous Integration](#12-continuous-integration)
-13. [Project Structure](#13-project-structure)
-14. [Potential Future Improvements](#14-potential-future-improvements)
+- [LoanSimulator](#loansimulator)
+  - [Table of Contents](#table-of-contents)
+  - [1. Problem Statement](#1-problem-statement)
+  - [2. Key Features](#2-key-features)
+    - [Loan Calculator](#loan-calculator)
+    - [Loan Comparison](#loan-comparison)
+    - [Synthetic Dataset Analytics](#synthetic-dataset-analytics)
+    - [Data Validation](#data-validation)
+  - [3. Screenshots](#3-screenshots)
+    - [Loan Calculator](#loan-calculator-1)
+    - [Loan Comparison](#loan-comparison-1)
+    - [Dataset Analytics](#dataset-analytics)
+  - [4. Technology Stack](#4-technology-stack)
+  - [5. System Architecture](#5-system-architecture)
+    - [Architecture Diagram](#architecture-diagram)
+  - [6. Dataset Methodology](#6-dataset-methodology)
+    - [Generation Configuration](#generation-configuration)
+    - [Data Generation Process](#data-generation-process)
+    - [Dataset Fields](#dataset-fields)
+  - [7. Financial Methodology](#7-financial-methodology)
+    - [Monthly Interest Rate](#monthly-interest-rate)
+    - [Equated Monthly Installment](#equated-monthly-installment)
+    - [Amortization](#amortization)
+    - [Debt-to-Income Ratio](#debt-to-income-ratio)
+    - [Monetary Precision](#monetary-precision)
+  - [8. Installation](#8-installation)
+    - [Prerequisites](#prerequisites)
+    - [Clone the Repository](#clone-the-repository)
+    - [Create a Virtual Environment](#create-a-virtual-environment)
+    - [Install Dependencies](#install-dependencies)
+  - [9. Generate the Dataset](#9-generate-the-dataset)
+  - [10. Run the Application](#10-run-the-application)
+  - [11. Automated Testing](#11-automated-testing)
+  - [12. Continuous Integration](#12-continuous-integration)
+  - [13. Project Structure](#13-project-structure)
+  - [14. Potential Future Improvements](#14-potential-future-improvements)
 
 ## 1. Problem Statement
 
