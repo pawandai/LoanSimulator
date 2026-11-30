@@ -80,20 +80,21 @@ def test_calculate_emi_with_different_inputs(
     assert result == expected
 
 @pytest.mark.parametrize(
-    "principal",
+    "principal, exception",
     [
-        0,
-        -100,
-        "abc",
-        "NaN",
-        "Infinity",
-        True,
+        (0, ValueError),
+        (-100, ValueError),
+        ("abc", ValueError),
+        ("NaN", ValueError),
+        ("Infinity", ValueError),
+        (True, TypeError),
     ],
 )
 def test_calculate_emi_rejects_invalid_principal(
     principal,
+    exception,
 ):
-    with pytest.raises(ValueError):
+    with pytest.raises(exception):
 
         calculate_emi(
             principal,
@@ -102,19 +103,20 @@ def test_calculate_emi_rejects_invalid_principal(
         )
 
 @pytest.mark.parametrize(
-    "annual_rate",
+    "annual_rate, exception",
     [
-        -1,
-        "abc",
-        "NaN",
-        "Infinity",
-        True,
+        (-1, ValueError),
+        ("abc", ValueError),
+        ("NaN", ValueError),
+        ("Infinity", ValueError),
+        (True, TypeError),
     ],
 )
 def test_calculate_emi_rejects_invalid_interest_rate(
     annual_rate,
+    exception,
 ):
-    with pytest.raises(ValueError):
+    with pytest.raises(exception):
 
         calculate_emi(
             500000,
@@ -123,19 +125,20 @@ def test_calculate_emi_rejects_invalid_interest_rate(
         )
 
 @pytest.mark.parametrize(
-    "months",
+    "months, exception",
     [
-        0,
-        -1,
-        36.0,
-        True,
-        "36",
+        (0, ValueError),
+        (-1, ValueError),
+        (36.0, TypeError),
+        (True, TypeError),
+        ("36", TypeError),
     ],
 )
 def test_calculate_emi_rejects_invalid_duration(
     months,
+    exception,
 ):
-    with pytest.raises(ValueError):
+    with pytest.raises(exception):
 
         calculate_emi(
             500000,
@@ -306,16 +309,16 @@ def test_calculate_dti_with_zero_debt():
     assert result == Decimal("0.00")
 
 @pytest.mark.parametrize(
-    "income",
+    "income, exception",
     [
-        0,
-        -100,
-        "NaN",
-        True,
+        (0, ValueError),
+        (-100, ValueError),
+        ("NaN", ValueError),
+        (True, TypeError),
     ],
 )
-def test_dti_rejects_invalid_income(income):
-    with pytest.raises(ValueError):
+def test_dti_rejects_invalid_income(income, exception):
+    with pytest.raises(exception):
 
         calculate_dti(
             gross_monthly_income=income,
@@ -324,16 +327,16 @@ def test_dti_rejects_invalid_income(income):
         )
 
 @pytest.mark.parametrize(
-    "debt",
+    "debt, exception",
     [
-        -1,
-        "abc",
-        "NaN",
-        True,
+        (-1, ValueError),
+        ("abc", ValueError),
+        ("NaN", ValueError),
+        (True, TypeError),
     ],
 )
-def test_dti_rejects_invalid_existing_debt(debt):
-    with pytest.raises(ValueError):
+def test_dti_rejects_invalid_existing_debt(debt, exception):
+    with pytest.raises(exception):
 
         calculate_dti(
             gross_monthly_income=80000,
@@ -342,20 +345,19 @@ def test_dti_rejects_invalid_existing_debt(debt):
         )
 
 @pytest.mark.parametrize(
-    "payment",
+    "payment, exception",
     [
-        -1,
-        "abc",
-        "NaN",
-        True,
+        (-1, ValueError),
+        ("abc", ValueError),
+        ("NaN", ValueError),
+        (True, TypeError),
     ],
 )
-def test_dti_rejects_invalid_proposed_payment(payment):
-    with pytest.raises(ValueError):
+def test_dti_rejects_invalid_proposed_payment(payment, exception):
+    with pytest.raises(exception):
 
         calculate_dti(
             gross_monthly_income=80000,
             existing_monthly_debt=10000,
             proposed_monthly_payment=payment,
         )
-

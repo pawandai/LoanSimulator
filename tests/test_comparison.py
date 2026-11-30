@@ -276,7 +276,7 @@ def test_non_loan_offer_is_rejected():
         months=48,
     )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(TypeError):
         compare_loan_offers(
             {"name": "Offer A"},
             offer_b,
