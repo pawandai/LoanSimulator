@@ -125,3 +125,46 @@ Generate and validate the dataset:
 ```bash
 python -m scripts.generate_data
 ```
+
+## Running the Application
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Generate the synthetic dataset:
+
+```bash
+python -m scripts.generate_data
+```
+
+Run automated tests:
+
+```bash
+python -m pytest -v
+```
+
+Start the Streamlit application:
+
+```bash
+streamlit run app.py
+```
+
+Open the local application at:
+
+`http://localhost:8501`
+
+## Application Architecture
+
+The Streamlit interface is separated from the
+financial calculation and dataset-processing modules.
+
+- `app.py`: User interface and dashboard.
+- `loanlens/calculator.py`: Financial calculations.
+- `loanlens/dataset.py`: Synthetic dataset generation.
+- `loanlens/validation.py`: Dataset validation.
+- `scripts/generate_data.py`: Dataset generation command.
+- `tests/`: Automated tests.
+- `data/`: Generated synthetic loan dataset.
